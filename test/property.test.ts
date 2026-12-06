@@ -23,7 +23,7 @@ const ALLOWED = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-
 /** Any string, including path separators, dots, whitespace and non-BMP characters. */
 const anyString = fc.oneof(
   fc.string({ unit: "binary", maxLength: 30 }),
-  fc.string({ unit: fc.constantFrom("a", "-", "_", ".", "/", "\\", " ", ":", "\0"), maxLength: 12 })
+  fc.string({ unit: fc.constantFrom("a", "-", "_", ".", "/", "\\", " ", ":", "\0"), maxLength: 12 }),
 );
 
 test("validateProjectName: an accepted name is always a single, direct child directory of cwd", () => {
@@ -36,7 +36,7 @@ test("validateProjectName: an accepted name is always a single, direct child dir
       assert.equal(path.basename(target), name);
       assert.notEqual(name, ".");
       assert.notEqual(name, "..");
-    })
+    }),
   );
 });
 
@@ -44,7 +44,7 @@ test("validateProjectName: accepts exactly the non-empty names made of letters, 
   fc.assert(
     fc.property(fc.string({ unit: fc.constantFrom(...ALLOWED), minLength: 1, maxLength: 40 }), (name) => {
       assert.equal(validateProjectName(name), true);
-    })
+    }),
   );
   fc.assert(
     fc.property(anyString, (name) => {
@@ -52,7 +52,7 @@ test("validateProjectName: accepts exactly the non-empty names made of letters, 
       const result = validateProjectName(name);
       assert.equal(result === true, expected);
       if (result !== true) assert.equal(typeof result, "string");
-    })
+    }),
   );
 });
 
@@ -61,15 +61,15 @@ test("parsePackageManager: returns known managers unchanged and rejects everythi
   fc.assert(
     fc.property(fc.constantFrom(...PACKAGE_MANAGERS), (pm) => {
       assert.equal(parsePackageManager(pm), pm);
-    })
+    }),
   );
   fc.assert(
     fc.property(
       fc.string({ maxLength: 10 }).filter((s) => !(PACKAGE_MANAGERS as string[]).includes(s)),
       (value) => {
         assert.throws(() => parsePackageManager(value), /Unknown package manager/);
-      }
-    )
+      },
+    ),
   );
 });
 
@@ -77,28 +77,28 @@ test("detectPackageManager: follows the user agent prefix, defaults to pnpm", ()
   fc.assert(
     fc.property(fc.constantFrom(...PACKAGE_MANAGERS), fc.string({ maxLength: 40 }), (pm, rest) => {
       assert.equal(detectPackageManager(`${pm}/${rest}`), pm);
-    })
+    }),
   );
   fc.assert(
     fc.property(
       fc.string({ maxLength: 40 }).filter((ua) => !PACKAGE_MANAGERS.some((pm) => ua.startsWith(pm))),
       (ua) => {
         assert.equal(detectPackageManager(ua), "pnpm");
-      }
-    )
+      },
+    ),
   );
 });
 
 test("renderTemplate: values are inserted literally, even if they look like replacement patterns or tokens", () => {
   const value = fc.oneof(
     fc.string({ unit: "binary", maxLength: 30 }),
-    fc.constantFrom("$&", "$1", "$'", "$`", "$$", "{{PROJECT_NAME}}", "{{X}}")
+    fc.constantFrom("$&", "$1", "$'", "$`", "$$", "{{PROJECT_NAME}}", "{{X}}"),
   );
   fc.assert(
     fc.property(fc.string({ maxLength: 20 }), value, fc.string({ maxLength: 20 }), (before, v, after) => {
       fc.pre(!before.includes("{{") && !after.includes("{{") && !before.endsWith("{") && !after.startsWith("}"));
       assert.equal(renderTemplate(`${before}{{X}}${after}`, { X: v }), before + v + after);
-    })
+    }),
   );
 });
 
@@ -107,7 +107,7 @@ test("renderTemplate: text without known tokens is unchanged", () => {
     fc.property(fc.string({ maxLength: 60 }), (text) => {
       assert.equal(renderTemplate(text, {}), text);
       assert.equal(renderTemplate(text, {}, { json: true }), text);
-    })
+    }),
   );
 });
 
@@ -118,7 +118,7 @@ test("renderTemplate (json): every template package.json stays valid JSON and ke
   assert.ok(templates.length > 0);
   const sources = templates.map((t) =>
     // nosemgrep
-    fs.readFileSync(path.join(ROOT, "templates", t, "package.json"), "utf8")
+    fs.readFileSync(path.join(ROOT, "templates", t, "package.json"), "utf8"),
   );
   const text = fc.string({ unit: "binary", maxLength: 40 });
   fc.assert(
@@ -136,7 +136,7 @@ test("renderTemplate (json): every template package.json stays valid JSON and ke
         assert.equal(pkg.author, author);
         assert.equal(pkg.dependencies["@delivery-junior/node-iris"], "^1.8.0");
       }
-    })
+    }),
   );
 });
 
@@ -149,7 +149,7 @@ test("resolveProjectDir: returns cwd/<name> for valid names and throws for every
       } else {
         assert.throws(() => resolveProjectDir(cwd, name));
       }
-    })
+    }),
   );
   for (const bad of ["..", ".", "../x", "a/b", "/abs", "a\\b", ""]) {
     assert.throws(() => resolveProjectDir(cwd, bad));
@@ -161,7 +161,7 @@ test("fileIn: the result is always inside the directory, or it throws", () => {
   const segment = fc.constantFrom("..", ".", "a", "b.json", ".env", "", "/", "\\");
   const nameArb = fc.oneof(
     anyString,
-    fc.array(segment, { maxLength: 6 }).map((parts) => parts.join("/"))
+    fc.array(segment, { maxLength: 6 }).map((parts) => parts.join("/")),
   );
   fc.assert(
     fc.property(nameArb, (name) => {
@@ -174,7 +174,7 @@ test("fileIn: the result is always inside the directory, or it throws", () => {
       const rel = path.relative(dir, result);
       assert.ok(rel !== "" && rel !== ".." && !rel.startsWith(`..${path.sep}`), `${name} -> ${result}`);
       assert.ok(!path.isAbsolute(rel));
-    })
+    }),
   );
   assert.equal(fileIn(dir, "package.json"), path.join(dir, "package.json"));
   assert.throws(() => fileIn(dir, "../x"));

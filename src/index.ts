@@ -146,10 +146,7 @@ async function main(options: CliOptions = {}): Promise<void> {
   await createProject(answers);
 }
 
-async function applyTemplateVariables(
-  targetDir: string,
-  answers: ProjectAnswers
-): Promise<void> {
+async function applyTemplateVariables(targetDir: string, answers: ProjectAnswers): Promise<void> {
   const { projectName, description, author } = answers;
   const vars = {
     PROJECT_NAME: projectName,
@@ -178,19 +175,12 @@ async function renameSpecialFiles(targetDir: string): Promise<void> {
   }
 }
 
-async function createProject(
-  answers: ProjectAnswers,
-  options: { nonInteractive?: boolean } = {}
-): Promise<void> {
+async function createProject(answers: ProjectAnswers, options: { nonInteractive?: boolean } = {}): Promise<void> {
   const { projectName, template, packageManager, installDependencies } = answers;
 
   const templateInfo = findTemplate(template);
   if (!templateInfo) {
-    console.error(
-      chalk.red(
-        `Unknown template '${template}'. Available: ${TEMPLATES.map((t) => t.name).join(", ")}`
-      )
-    );
+    console.error(chalk.red(`Unknown template '${template}'. Available: ${TEMPLATES.map((t) => t.name).join(", ")}`));
     process.exit(1);
   }
 
@@ -202,11 +192,10 @@ async function createProject(
 
   // Check if project directory exists
   // eslint-disable-next-line security/detect-non-literal-fs-filename -- targetDir from resolveProjectDir()
-  if (fs.existsSync(targetDir)) { // nosemgrep
+  const targetExists = fs.existsSync(targetDir); // nosemgrep
+  if (targetExists) {
     if (options.nonInteractive) {
-      console.error(
-        chalk.red(`Directory '${projectName}' already exists. Remove it or choose another name.`)
-      );
+      console.error(chalk.red(`Directory '${projectName}' already exists. Remove it or choose another name.`));
       process.exit(1);
     }
     const { overwrite } = await inquirer.prompt<{ overwrite: boolean }>([
@@ -251,12 +240,9 @@ async function createProject(
       try {
         // packageManager is one of PACKAGE_MANAGERS (validated); no shell except on Windows,
         // where npm/pnpm/yarn are .cmd shims that need one.
+        const installOptions = { cwd: targetDir, stdio: "pipe" as const, shell: process.platform === "win32" };
         // eslint-disable-next-line security/detect-child-process -- fixed command name
-        execFileSync(packageManager, ["install"], { // nosemgrep
-          cwd: targetDir,
-          stdio: "pipe",
-          shell: process.platform === "win32",
-        });
+        execFileSync(packageManager, ["install"], installOptions); // nosemgrep
         installSpinner.succeed("Dependencies installed successfully!");
       } catch {
         installSpinner.fail("Failed to install dependencies.");
@@ -298,10 +284,7 @@ program
   .description("Node Iris template generator for KakaoTalk bot projects")
   .version(readOwnVersion())
   .argument("[project-name]", "Project name")
-  .option(
-    "-t, --template <template>",
-    `Template to use (${TEMPLATES.map((t) => t.name).join(", ")})`
-  )
+  .option("-t, --template <template>", `Template to use (${TEMPLATES.map((t) => t.name).join(", ")})`)
   .option("-d, --description <description>", "Project description")
   .option("-a, --author <author>", "Author name")
   .option("-p, --package-manager <pm>", `Package manager (${PACKAGE_MANAGERS.join(", ")})`)
@@ -311,7 +294,7 @@ program
     try {
       if (options.template !== undefined && !findTemplate(options.template)) {
         throw new Error(
-          `Unknown template '${options.template}'. Available: ${TEMPLATES.map((t) => t.name).join(", ")}`
+          `Unknown template '${options.template}'. Available: ${TEMPLATES.map((t) => t.name).join(", ")}`,
         );
       }
       const packageManager = parsePackageManager(options.packageManager);

@@ -39,9 +39,7 @@ export function parsePackageManager(value: string | undefined): PackageManager |
   if ((PACKAGE_MANAGERS as string[]).includes(value)) {
     return value as PackageManager;
   }
-  throw new Error(
-    `Unknown package manager '${value}'. Use one of: ${PACKAGE_MANAGERS.join(", ")}.`
-  );
+  throw new Error(`Unknown package manager '${value}'. Use one of: ${PACKAGE_MANAGERS.join(", ")}.`);
 }
 
 /** Placeholder name (without braces) → value, e.g. `{ PROJECT_NAME: "my-bot" }`. */
@@ -54,11 +52,7 @@ export type TemplateVariables = Record<string, string>;
  * literal (e.g. `"description": "{{PROJECT_DESCRIPTION}}"`) and the file stays
  * valid JSON. Unknown tokens are left as they are.
  */
-export function renderTemplate(
-  content: string,
-  vars: TemplateVariables,
-  options: { json?: boolean } = {}
-): string {
+export function renderTemplate(content: string, vars: TemplateVariables, options: { json?: boolean } = {}): string {
   return content.replace(/\{\{([A-Z_]+)\}\}/g, (token, name: string) => {
     if (!Object.prototype.hasOwnProperty.call(vars, name)) return token;
     const value = vars[name];

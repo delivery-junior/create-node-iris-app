@@ -14,6 +14,7 @@ npm create @delivery-junior/node-iris-app@latest
 [![CI](https://github.com/delivery-junior/create-node-iris-app/actions/workflows/ci.yml/badge.svg)](https://github.com/delivery-junior/create-node-iris-app/actions/workflows/ci.yml)
 [![license](https://img.shields.io/github/license/delivery-junior/create-node-iris-app)](./LICENSE)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/delivery-junior/create-node-iris-app/badge)](https://scorecard.dev/viewer/?uri=github.com/delivery-junior/create-node-iris-app)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17549/badge)](https://www.bestpractices.dev/projects/17549)
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/8e88f10430874d3a864d1afbd816d0a7)](https://app.codacy.com/gh/delivery-junior/create-node-iris-app/dashboard)
 
 [사용법](#사용법) · [템플릿](#템플릿) · [node-iris](https://github.com/delivery-junior/node-iris) · [node-iris 문서](https://github.com/delivery-junior/node-iris#문서) · [npm](https://www.npmjs.com/package/@delivery-junior/create-node-iris-app)
@@ -136,13 +137,15 @@ my-bot/
 
 - node-iris: <https://github.com/delivery-junior/node-iris>
 - 이슈: <https://github.com/delivery-junior/create-node-iris-app/issues>
+- [구조(Architecture)](./docs/ARCHITECTURE.md) · [보안 요구 사항·보증](./docs/SECURITY-ASSURANCE.md)
+- [변경 내역](./CHANGELOG.md) · [기여하기](./CONTRIBUTING.md) · [보안](./SECURITY.md) · [행동 강령](./CODE_OF_CONDUCT.md) · [운영 방식](./GOVERNANCE.md) · [로드맵](./ROADMAP.md)
 
 ## 개발
 
 ```bash
 npm ci
 npm run build          # dist/ 생성
-npm test               # 단위·속성 기반 테스트 (fast-check)
+npm test               # 속성 기반 테스트 + 빌드된 CLI 실행 테스트 (build 후)
 npm run smoke          # 모든 템플릿을 --yes --no-install 로 생성해 검사 (build 후)
 node dist/index.js my-bot --yes --no-install
 ```

@@ -12,9 +12,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const cli = path.join(root, "dist", "index.js");
 const templates = fs.readdirSync(path.join(root, "templates"));
-const workDir = process.argv[2]
-  ? path.resolve(process.argv[2])
-  : fs.mkdtempSync(path.join(os.tmpdir(), "cnia-smoke-"));
+const workDir = process.argv[2] ? path.resolve(process.argv[2]) : fs.mkdtempSync(path.join(os.tmpdir(), "cnia-smoke-"));
 fs.mkdirSync(workDir, { recursive: true });
 
 if (!fs.existsSync(cli)) {
@@ -44,10 +42,19 @@ for (const template of templates) {
   execFileSync(
     process.execPath,
     [cli, name, "--template", template, "--yes", "--no-install", "-p", "npm", "-d", "smoke test"],
-    { cwd: workDir, stdio: "inherit", env: { ...process.env, CI: "1" } }
+    { cwd: workDir, stdio: "inherit", env: { ...process.env, CI: "1" } },
   );
 
-  for (const f of ["package.json", "tsconfig.json", ".env", ".env.example", ".gitignore", "README.md", "src/index.ts", "src/app.ts"]) {
+  for (const f of [
+    "package.json",
+    "tsconfig.json",
+    ".env",
+    ".env.example",
+    ".gitignore",
+    "README.md",
+    "src/index.ts",
+    "src/app.ts",
+  ]) {
     if (!fs.existsSync(path.join(target, f))) fail(`${template}: missing ${f}`);
   }
   if (fs.existsSync(path.join(target, "_gitignore"))) fail(`${template}: _gitignore not renamed`);

@@ -45,6 +45,9 @@
     "clean": "rm -rf dist",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "tsc -p test/tsconfig.json && node --test \".test-build/test/*.test.js\"",
+    "coverage": "tsc -p test/tsconfig.json && node --enable-source-maps --test --experimental-test-coverage --test-coverage-exclude=\"scripts/**\" --test-coverage-exclude=\"test/**\" \".test-build/test/*.test.js\"",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\" \"scripts/**/*.mjs\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\" \"scripts/**/*.mjs\"",
     "start": "node dist/index.js",
     "dev": "tsc -p tsconfig.json --watch",
     "smoke": "node scripts/smoke.mjs",
@@ -61,6 +64,7 @@
     "@types/fs-extra": "11.0.4",
     "@types/node": "22.20.7",
     "fast-check": "4.11.0",
+    "prettier": "3.10.2",
     "typescript": "7.0.2"
   }
 }

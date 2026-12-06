@@ -1,5 +1,16 @@
 # Changelog
 
+## 다음 버전 (미배포)
+
+생성 결과와 CLI 동작 변화는 없습니다.
+
+- 문서: 운영 방식(`GOVERNANCE.md`), 로드맵(`ROADMAP.md`), 행동 강령(`CODE_OF_CONDUCT.md`, Contributor Covenant 2.1),
+  구조(`docs/ARCHITECTURE.md`), 보안 요구 사항·보증(`docs/SECURITY-ASSURANCE.md`) 추가.
+  `CONTRIBUTING.md` 에 DCO 서명·코드 리뷰 기준·코딩 스타일, `SECURITY.md` 에 배포본 검증 방법(서명·출처 증명·재현 빌드) 추가.
+- 테스트: 빌드된 CLI 를 실제로 실행하는 `test/cli.test.ts` (모든 템플릿 생성, 잘못된 이름·템플릿·패키지 매니저 거부, 기존 디렉터리 보호, 값 기록).
+- 개발: Prettier(`format:check`)를 CI 에서 강제하고 코드 형식을 맞춤. TypeScript 추가 검사(`noUnusedLocals` 등) 켬.
+  CI 에서 테스트 커버리지 측정(`coverage`, Node 내장).
+
 ## 2.0.2 — 생성 값 이스케이프 수정 + 템플릿 오류 기록 수정
 
 ### 수정
