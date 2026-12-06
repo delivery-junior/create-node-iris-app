@@ -9,7 +9,7 @@ export type PackageManager = "npm" | "pnpm" | "yarn";
 
 export const PACKAGE_MANAGERS: PackageManager[] = ["pnpm", "npm", "yarn"];
 
-const PROJECT_NAME_PATTERN = /^[a-zA-Z0-9-_]+$/;
+const PROJECT_NAME_PATTERN = /^[A-Za-z0-9_-]+$/;
 
 /**
  * Validates a project name, which is also used as the target directory name.
