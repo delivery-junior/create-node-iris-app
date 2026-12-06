@@ -7,7 +7,7 @@
 - `-d/--description`, `-a/--author` 값에 `"` 나 `\` 가 있으면 생성된 `package.json` 이 깨진 JSON 이 되던 문제를 고쳤습니다. `package.json` 에는 JSON 문자열로 이스케이프해 넣습니다.
 - 값에 `$&`, `$'` 같은 문자열이 있으면 `String.replace` 의 치환 패턴으로 해석되어 다른 글자로 바뀌던 문제를 고쳤습니다. 값은 그대로 들어갑니다.
 - 생성된 봇의 `CustomErrorController` 가 `ErrorContext` 를 받도록 고쳤습니다. 이전에는 예외 대신 컨텍스트 객체에서 `message` 를 읽어 항상 "Unknown error" 가 기록됐습니다. 템플릿 README 예시도 고쳤습니다.
-- 생성된 봇의 종료 처리(SIGINT/SIGTERM): `app.stop()` 이 실패해도 처리되지 않은 rejection 없이 로그를 남기고 종료합니다.
+- 생성된 봇의 종료 처리(SIGINT/SIGTERM): `app.stop()` 이 실패하면 처리되지 않은 rejection 대신 로그를 남기고 종료 코드 1 로 끝냅니다.
 - `new-delete-member` 템플릿: 추방 피드를 `isOpenChatKickedUserFeed` 로 판별하고 Prisma 모델 타입(`Member`, `MemberActivity`)을 써서 `any` 를 없앴습니다.
 - 의존성 설치를 셸 없이 `execFileSync(<npm|pnpm|yarn>, ["install"])` 로 실행합니다 (Windows 는 .cmd 실행을 위해 셸 사용).
 

@@ -9,8 +9,11 @@ async function main() {
     logger.info(`Received ${signal}, shutting down...`);
     app
       .stop()
-      .catch((error) => logger.error("Failed to stop cleanly", error))
-      .finally(() => process.exit(0));
+      .then(() => process.exit(0))
+      .catch((error) => {
+        logger.error("Failed to stop cleanly", error);
+        process.exit(1);
+      });
   };
   process.on("SIGINT", shutdown);
   process.on("SIGTERM", shutdown);
