@@ -12,6 +12,7 @@ import {
   PACKAGE_MANAGERS,
   parsePackageManager,
   renderTemplate,
+  resolveProjectDir,
   validateProjectName,
 } from "../src/util";
 
@@ -133,4 +134,20 @@ test("renderTemplate (json): every template package.json stays valid JSON and ke
       }
     })
   );
+});
+
+test("resolveProjectDir: returns cwd/<name> for valid names and throws for everything else", () => {
+  const cwd = path.resolve("/work/dir");
+  fc.assert(
+    fc.property(anyString, (name) => {
+      if (validateProjectName(name) === true) {
+        assert.equal(resolveProjectDir(cwd, name), path.join(cwd, name));
+      } else {
+        assert.throws(() => resolveProjectDir(cwd, name));
+      }
+    })
+  );
+  for (const bad of ["..", ".", "../x", "a/b", "/abs", "a\\b", ""]) {
+    assert.throws(() => resolveProjectDir(cwd, bad));
+  }
 });

@@ -3,6 +3,8 @@
  * (see test/property.test.ts).
  */
 
+import path from "path";
+
 export type PackageManager = "npm" | "pnpm" | "yarn";
 
 export const PACKAGE_MANAGERS: PackageManager[] = ["pnpm", "npm", "yarn"];
@@ -62,4 +64,22 @@ export function renderTemplate(
     const value = vars[name];
     return options.json ? JSON.stringify(value).slice(1, -1) : value;
   });
+}
+
+/**
+ * Resolves the directory a project is created in: always a direct child of
+ * `cwd` named exactly `projectName`. Throws if the name is invalid or would
+ * resolve anywhere else, so later file operations never leave that directory.
+ */
+export function resolveProjectDir(cwd: string, projectName: string): string {
+  const valid = validateProjectName(projectName);
+  if (valid !== true) throw new Error(valid);
+  const base = path.resolve(cwd);
+  // projectName contains only [A-Za-z0-9_-], checked just above
+  // nosemgrep
+  const target = path.resolve(base, projectName);
+  if (path.dirname(target) !== base || path.basename(target) !== projectName) {
+    throw new Error(`Invalid project directory: ${projectName}`);
+  }
+  return target;
 }
