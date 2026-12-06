@@ -6,8 +6,14 @@ import fs from "fs-extra";
 import inquirer from "inquirer";
 import ora from "ora";
 import path from "path";
-
-type PackageManager = "npm" | "pnpm" | "yarn";
+import {
+  detectPackageManager,
+  PACKAGE_MANAGERS,
+  PackageManager,
+  parsePackageManager,
+  renderTemplate,
+  validateProjectName,
+} from "./util";
 
 interface ProjectAnswers {
   projectName: string;
@@ -38,8 +44,6 @@ const NODE_IRIS_VERSION = "^1.8.0";
 
 const DOCS_URL = "https://github.com/delivery-junior/node-iris";
 const ISSUES_URL = "https://github.com/delivery-junior/create-node-iris-app/issues";
-
-const PACKAGE_MANAGERS: PackageManager[] = ["pnpm", "npm", "yarn"];
 
 const TEMPLATES: Template[] = [
   {
@@ -76,37 +80,8 @@ function readOwnVersion(): string {
   }
 }
 
-function validateProjectName(input: string): true | string {
-  if (!input.trim()) {
-    return "Project name is required.";
-  }
-  if (!/^[a-zA-Z0-9-_]+$/.test(input)) {
-    return "Project name can only contain letters, numbers, hyphens, and underscores.";
-  }
-  return true;
-}
-
 function findTemplate(name: string): Template | undefined {
   return TEMPLATES.find((t) => t.name === name);
-}
-
-/** Detect the package manager that launched us (`pnpm create`, `yarn create`, `npm create`). */
-function detectPackageManager(): PackageManager {
-  const userAgent = process.env.npm_config_user_agent ?? "";
-  if (userAgent.startsWith("pnpm")) return "pnpm";
-  if (userAgent.startsWith("yarn")) return "yarn";
-  if (userAgent.startsWith("npm")) return "npm";
-  return "pnpm";
-}
-
-function parsePackageManager(value: string | undefined): PackageManager | undefined {
-  if (value === undefined) return undefined;
-  if ((PACKAGE_MANAGERS as string[]).includes(value)) {
-    return value as PackageManager;
-  }
-  throw new Error(
-    `Unknown package manager '${value}'. Use one of: ${PACKAGE_MANAGERS.join(", ")}.`
-  );
 }
 
 function packageManagerChoices(defaultPm: PackageManager) {
@@ -174,15 +149,18 @@ async function applyTemplateVariables(
   answers: ProjectAnswers
 ): Promise<void> {
   const { projectName, description, author } = answers;
+  const vars = {
+    PROJECT_NAME: projectName,
+    PROJECT_DESCRIPTION: description || "KakaoTalk bot project",
+    AUTHOR_NAME: author,
+    NODE_IRIS_VERSION,
+  };
   for (const file of TEMPLATED_FILES) {
     const filePath = path.join(targetDir, file);
     if (!(await fs.pathExists(filePath))) continue;
     const content = await fs.readFile(filePath, "utf8");
-    const replaced = content
-      .replace(/\{\{PROJECT_NAME\}\}/g, projectName)
-      .replace(/\{\{PROJECT_DESCRIPTION\}\}/g, description || "KakaoTalk bot project")
-      .replace(/\{\{AUTHOR_NAME\}\}/g, author)
-      .replace(/\{\{NODE_IRIS_VERSION\}\}/g, NODE_IRIS_VERSION);
+    // package.json values sit inside JSON string literals, so escape them there
+    const replaced = renderTemplate(content, vars, { json: file.endsWith(".json") });
     await fs.writeFile(filePath, replaced);
   }
 }

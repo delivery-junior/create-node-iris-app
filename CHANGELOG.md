@@ -1,5 +1,17 @@
 # Changelog
 
+## 다음 버전 (미배포)
+
+### 수정
+
+- `-d/--description`, `-a/--author` 값에 `"` 나 `\` 가 있으면 생성된 `package.json` 이 깨진 JSON 이 되던 문제를 고쳤습니다. `package.json` 에는 JSON 문자열로 이스케이프해 넣습니다.
+- 값에 `$&`, `$'` 같은 문자열이 있으면 `String.replace` 의 치환 패턴으로 해석되어 다른 글자로 바뀌던 문제를 고쳤습니다. 값은 그대로 들어갑니다.
+
+### 개발
+
+- 이름 검증·옵션 파싱·템플릿 치환을 `src/util.ts` 로 분리하고, [fast-check](https://fast-check.dev) 속성 기반 테스트(`test/property.test.ts`, `npm test`)를 추가해 CI 에서 실행합니다.
+- `CONTRIBUTING.md` 추가(기여 절차·코드 기준·테스트 정책), `SECURITY.md` 에 답변·수정 기한 추가.
+
 ## 2.0.1 — 배포 자동화 확인 + 보안 설정 정비
 
 생성되는 프로젝트는 바뀌지 않습니다. GitHub Actions(npm Trusted Publishing)로 자동 배포되는 첫 버전이며, npm provenance 가 붙습니다.

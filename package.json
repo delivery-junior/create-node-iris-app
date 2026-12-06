@@ -44,6 +44,7 @@
     "build": "tsc -p tsconfig.json",
     "clean": "rm -rf dist",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsc -p test/tsconfig.json && node --test \".test-build/test/*.test.js\"",
     "start": "node dist/index.js",
     "dev": "tsc -p tsconfig.json --watch",
     "smoke": "node scripts/smoke.mjs",
@@ -59,6 +60,7 @@
   "devDependencies": {
     "@types/fs-extra": "^11.0.4",
     "@types/node": "^22.19.0",
+    "fast-check": "^4.11.0",
     "typescript": "~7.0.2"
   }
 }

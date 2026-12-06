@@ -23,6 +23,12 @@ npm create @delivery-junior/node-iris-app@latest
 
 > 이전 이름: create-node-iris-app
 
+> **English** — `create-node-iris-app` is a CLI that scaffolds a TypeScript KakaoTalk bot project using
+> [@delivery-junior/node-iris](https://github.com/delivery-junior/node-iris). Run
+> `npm create @delivery-junior/node-iris-app@latest my-bot` (options: `--template`, `--yes`, `--no-install`,
+> `-p npm|pnpm|yarn`; see `--help`). The rest of this README is in Korean, but issues, pull requests and
+> security reports in English are welcome (see [CONTRIBUTING.md](./CONTRIBUTING.md) and [SECURITY.md](./SECURITY.md)).
+
 ## 요구 사항
 
 - Node.js **22.12 이상**
@@ -135,11 +141,14 @@ my-bot/
 ```bash
 npm ci
 npm run build          # dist/ 생성
-npm run smoke          # 모든 템플릿을 --yes --no-install 로 생성해 검사
+npm test               # 단위·속성 기반 테스트 (fast-check)
+npm run smoke          # 모든 템플릿을 --yes --no-install 로 생성해 검사 (build 후)
 node dist/index.js my-bot --yes --no-install
 ```
 
-템플릿은 `templates/<name>/` 에 있습니다. `package.json`, `README.md` 의 `{{PROJECT_NAME}}`, `{{PROJECT_DESCRIPTION}}`, `{{AUTHOR_NAME}}`, `{{NODE_IRIS_VERSION}}` 이 생성 시 치환되고, npm 이 `.gitignore` 를 배포물에서 빼기 때문에 템플릿에는 `_gitignore` 로 두고 생성 시 이름을 바꿉니다.
+템플릿은 `templates/<name>/` 에 있습니다. `package.json`, `README.md` 의 `{{PROJECT_NAME}}`, `{{PROJECT_DESCRIPTION}}`, `{{AUTHOR_NAME}}`, `{{NODE_IRIS_VERSION}}` 이 생성 시 치환되고(`package.json` 에서는 JSON 문자열로 이스케이프), npm 이 `.gitignore` 를 배포물에서 빼기 때문에 템플릿에는 `_gitignore` 로 두고 생성 시 이름을 바꿉니다.
+
+기여 방법은 [CONTRIBUTING.md](./CONTRIBUTING.md), 보안 문제 제보는 [SECURITY.md](./SECURITY.md) 를 보세요.
 
 ## 배포(관리자용)
 
