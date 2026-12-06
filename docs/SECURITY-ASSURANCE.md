@@ -68,6 +68,7 @@
 - 정적 분석: CodeQL(PR·main·주간), Codacy(PR), OpenSSF Scorecard(주간).
 - 동적 분석: fast-check 속성 기반 테스트, 빌드된 CLI 실행 테스트를 CI 에서 매번 실행.
 - 이 문서는 보안 관련 동작을 바꾸는 PR 에서 함께 고칩니다. 마지막 검토: 2026-12 (메인테이너).
+- 보안 검토: 이 요구 사항과 신뢰 경계를 기준으로 한 코드 보안 검토 기록은 [SECURITY-REVIEW.md](./SECURITY-REVIEW.md) 에 있습니다(최근 2026-12-06).
 
 ---
 
@@ -77,4 +78,4 @@ optional package-manager install; never overwrites without confirmation; reprodu
 and non-goals N1–N4 (the package-manager install and its lifecycle scripts are not confined — use `--no-install` to skip it; safety of installed dependencies and of how the generated bot is operated is the user's
 responsibility). Sections 2–5 give the threat model, trust boundaries, secure design principles and the common
 weaknesses countered (path traversal, command injection, output escaping, overwrite, vulnerable deps, secrets). Vulnerable dependencies of this project are tracked with Dependabot
-alerts and Dependabot security updates (enabled), weekly Dependabot version updates, OpenSSF Scorecard and CodeQL.
+alerts and Dependabot security updates (enabled), weekly Dependabot version updates, OpenSSF Scorecard and CodeQL. The security review performed against these requirements is recorded in [SECURITY-REVIEW.md](./SECURITY-REVIEW.md) (latest: 2026-12-06).
