@@ -49,12 +49,15 @@ const rejected: Array<[string, string[], RegExp]> = [
 
 for (const [what, args, message] of rejected) {
   test(`rejects ${what} without creating anything`, () => {
-    const cwd = tmpDir();
+    // a private parent, so "../escape" would land inside it and can be checked
+    const parent = tmpDir();
+    const cwd = path.join(parent, "work");
+    fs.mkdirSync(cwd);
     const r = run(args, cwd);
     assert.equal(r.status, 1);
     assert.match(r.stderr, message);
     assert.deepEqual(fs.readdirSync(cwd), []);
-    assert.ok(!fs.existsSync(path.join(path.dirname(cwd), "escape")));
+    assert.deepEqual(fs.readdirSync(parent), ["work"]);
   });
 }
 

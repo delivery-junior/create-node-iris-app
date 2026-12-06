@@ -7,7 +7,7 @@
 
 기대할 수 있는 것:
 
-- R1. 파일은 현재 디렉터리 바로 아래의 `<프로젝트 이름>` 디렉터리 안에만 만든다. 이름은 `[A-Za-z0-9_-]+` 만 허용하고(`.`·`..`·경로 구분자 불가),
+- R1. 생성기 자신의 파일 작업은 현재 디렉터리 바로 아래의 `<프로젝트 이름>` 디렉터리 안에서만 한다. 이름은 `[A-Za-z0-9_-]+` 만 허용하고(`.`·`..`·경로 구분자 불가),
   모든 쓰기 경로를 다시 그 디렉터리 안인지 확인한다(`resolveProjectDir`, `fileIn`).
 - R2. 사용자가 넣은 값(설명·작성자)은 생성 파일에 **글자 그대로** 들어가고, `package.json` 에서는 JSON 이스케이프되어 파일 구조를 바꾸지 못한다.
 - R3. 셸 명령을 만들지 않는다. 설치는 고정된 이름(npm/pnpm/yarn, 허용 목록)과 고정 인자로 `execFileSync` 실행(Windows 만 셸).
@@ -22,6 +22,9 @@
 - N2. 생성된 봇 프로젝트를 어떻게 운영하는지(Iris·웹훅 노출, `.env` 의 비밀값 관리)는 사용자 책임입니다. node-iris 의
   [보안 요구 사항](https://github.com/delivery-junior/node-iris/blob/main/docs/SECURITY-ASSURANCE.md) 을 보세요.
 - N3. 생성기는 사용자의 로컬 권한으로 실행됩니다. 권한 상승·격리를 제공하지 않습니다.
+- N4. 의존성 설치(`npm|pnpm|yarn install`)는 R1 의 범위 밖입니다. 패키지 매니저와 의존성의 설치 스크립트(lifecycle scripts, 예:
+  `new-delete-member` 의 `postinstall: prisma generate`)는 사용자 권한으로 제한 없이 실행됩니다. 원하지 않으면 `--no-install` 로
+  건너뛰고 직접 확인한 뒤 설치하세요.
 
 ## 2. 위협 모델
 
@@ -68,9 +71,9 @@
 
 ---
 
-**English summary**: Requirements R1–R6 (writes only inside `cwd/<name>` with an allow-listed name; user values are
+**English summary**: Requirements R1–R6 (the generator's own writes stay inside `cwd/<name>` with an allow-listed name; user values are
 inserted literally and JSON-escaped; no shell, allow-listed package manager via `execFileSync`; no network except the
 optional package-manager install; never overwrites without confirmation; reproducible, provenance-attested releases)
-and non-goals N1–N3 (safety of installed dependencies and of how the generated bot is operated is the user's
+and non-goals N1–N4 (the package-manager install and its lifecycle scripts are not confined — use `--no-install` to skip it; safety of installed dependencies and of how the generated bot is operated is the user's
 responsibility). Sections 2–5 give the threat model, trust boundaries, secure design principles and the common
 weaknesses countered (path traversal, command injection, output escaping, overwrite, vulnerable deps, secrets).
