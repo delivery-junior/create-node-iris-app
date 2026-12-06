@@ -16,10 +16,6 @@ import {
   validateProjectName,
 } from "./util";
 
-// `// nosemgrep` below marks Semgrep path-traversal findings (non-literal-fs-filename) that were
-// checked by hand: every path is either targetDir from resolveProjectDir() (a validated direct
-// child of cwd), a fixed file name inside it, or this package's own templates/ directory.
-
 interface ProjectAnswers {
   projectName: string;
   template: string;
@@ -78,7 +74,6 @@ const program = new Command();
 
 function readOwnVersion(): string {
   try {
-    // nosemgrep
     const pkg = fs.readJsonSync(path.resolve(__dirname, "..", "package.json"));
     return typeof pkg.version === "string" ? pkg.version : "0.0.0";
   } catch {
@@ -163,13 +158,10 @@ async function applyTemplateVariables(
   };
   for (const file of TEMPLATED_FILES) {
     const filePath = path.join(targetDir, file);
-    // nosemgrep
     if (!(await fs.pathExists(filePath))) continue;
-    // nosemgrep
     const content = await fs.readFile(filePath, "utf8");
     // package.json values sit inside JSON string literals, so escape them there
     const replaced = renderTemplate(content, vars, { json: file.endsWith(".json") });
-    // nosemgrep
     await fs.writeFile(filePath, replaced);
   }
 }
@@ -177,9 +169,7 @@ async function applyTemplateVariables(
 async function renameSpecialFiles(targetDir: string): Promise<void> {
   for (const [from, to] of Object.entries(RENAMED_FILES)) {
     const fromPath = path.join(targetDir, from);
-    // nosemgrep
     if (await fs.pathExists(fromPath)) {
-      // nosemgrep
       await fs.move(fromPath, path.join(targetDir, to), { overwrite: true });
     }
   }
@@ -207,7 +197,6 @@ async function createProject(
   const templateDir = path.resolve(__dirname, "..", "templates", templateInfo.path);
 
   // Check if project directory exists
-  // nosemgrep
   if (fs.existsSync(targetDir)) {
     if (options.nonInteractive) {
       console.error(
@@ -229,7 +218,6 @@ async function createProject(
       return;
     }
 
-    // nosemgrep
     await fs.remove(targetDir);
   }
 
@@ -237,7 +225,6 @@ async function createProject(
 
   try {
     // Copy template
-    // nosemgrep
     await fs.copy(templateDir, targetDir);
     await renameSpecialFiles(targetDir);
 
@@ -247,9 +234,7 @@ async function createProject(
     // Create .env file (copy from .env.example)
     const envExamplePath = path.join(targetDir, ".env.example");
     const envPath = path.join(targetDir, ".env");
-    // nosemgrep
     if (await fs.pathExists(envExamplePath)) {
-      // nosemgrep
       await fs.copy(envExamplePath, envPath);
     }
 

@@ -12,7 +12,7 @@
 - 이름 검증·옵션 파싱·템플릿 치환을 `src/util.ts` 로 분리하고, [fast-check](https://fast-check.dev) 속성 기반 테스트(`test/property.test.ts`, `npm test`)를 추가해 CI 에서 실행합니다.
 - CLI 의존성(chalk, commander, fs-extra, inquirer, ora)을 정확한 버전으로 고정했습니다. `npm create` 로 실행할 때 검증된 버전만 설치되며, 업데이트는 Dependabot PR 로 받습니다.
 - 프로젝트 폴더 경로를 `resolveProjectDir()` 로 만들고, 결과가 현재 폴더의 바로 아래가 아니면 실패하도록 한 번 더 확인합니다.
-- Codacy 설정(`.codacy.yml`): 개발용 `test/`·`scripts/` 와 템플릿 `package.json` 만 Semgrep 에서 제외. 확인한 경로 오탐은 `// nosemgrep` 로 표시.
+- Codacy 설정(`.codacy.yml`): 개발용 `test/`·`scripts/` 와 템플릿 `package.json` 만 Semgrep 에서 제외. 검증 직후의 경로 오탐은 이유와 함께 `// nosemgrep` 로 표시.
 - `CONTRIBUTING.md` 추가(기여 절차·코드 기준·테스트 정책), `SECURITY.md` 에 답변·수정 기한 추가.
 
 ## 2.0.1 — 배포 자동화 확인 + 보안 설정 정비

@@ -111,9 +111,12 @@ test("renderTemplate: text without known tokens is unchanged", () => {
 });
 
 test("renderTemplate (json): every template package.json stays valid JSON and keeps the exact values", () => {
+  // Reads this repository's own templates/ (Semgrep non-literal-fs-filename false positive)
+  // nosemgrep
   const templates = fs.readdirSync(path.join(ROOT, "templates"));
   assert.ok(templates.length > 0);
   const sources = templates.map((t) =>
+    // nosemgrep
     fs.readFileSync(path.join(ROOT, "templates", t, "package.json"), "utf8")
   );
   const text = fc.string({ unit: "binary", maxLength: 40 });

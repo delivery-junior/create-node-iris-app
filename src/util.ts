@@ -74,11 +74,10 @@ export function renderTemplate(
 export function resolveProjectDir(cwd: string, projectName: string): string {
   const valid = validateProjectName(projectName);
   if (valid !== true) throw new Error(valid);
-  const base = path.resolve(cwd);
-  // projectName contains only [A-Za-z0-9_-], checked just above
+  // Semgrep path-join-resolve-traversal: projectName was validated just above ([A-Za-z0-9_-] only)
   // nosemgrep
-  const target = path.resolve(base, projectName);
-  if (path.dirname(target) !== base || path.basename(target) !== projectName) {
+  const target = path.resolve(cwd, projectName);
+  if (path.relative(cwd, target) !== projectName) {
     throw new Error(`Invalid project directory: ${projectName}`);
   }
   return target;
