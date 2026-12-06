@@ -6,13 +6,18 @@
 
 - `-d/--description`, `-a/--author` 값에 `"` 나 `\` 가 있으면 생성된 `package.json` 이 깨진 JSON 이 되던 문제를 고쳤습니다. `package.json` 에는 JSON 문자열로 이스케이프해 넣습니다.
 - 값에 `$&`, `$'` 같은 문자열이 있으면 `String.replace` 의 치환 패턴으로 해석되어 다른 글자로 바뀌던 문제를 고쳤습니다. 값은 그대로 들어갑니다.
+- 생성된 봇의 `CustomErrorController` 가 `ErrorContext` 를 받도록 고쳤습니다. 이전에는 예외 대신 컨텍스트 객체에서 `message` 를 읽어 항상 "Unknown error" 가 기록됐습니다. 템플릿 README 예시도 고쳤습니다.
+- 생성된 봇의 종료 처리(SIGINT/SIGTERM): `app.stop()` 이 실패해도 처리되지 않은 rejection 없이 로그를 남기고 종료합니다.
+- `new-delete-member` 템플릿: 추방 피드를 `isOpenChatKickedUserFeed` 로 판별하고 Prisma 모델 타입(`Member`, `MemberActivity`)을 써서 `any` 를 없앴습니다.
+- 의존성 설치를 셸 없이 `execFileSync(<npm|pnpm|yarn>, ["install"])` 로 실행합니다 (Windows 는 .cmd 실행을 위해 셸 사용).
 
 ### 개발
 
+- 프로젝트 폴더 안의 파일 경로는 `fileIn()` 으로 만들어, 절대 경로나 `..` 가 섞이면 실패합니다 (+ 속성 테스트).
 - 이름 검증·옵션 파싱·템플릿 치환을 `src/util.ts` 로 분리하고, [fast-check](https://fast-check.dev) 속성 기반 테스트(`test/property.test.ts`, `npm test`)를 추가해 CI 에서 실행합니다.
 - CLI 의존성(chalk, commander, fs-extra, inquirer, ora)을 정확한 버전으로 고정했습니다. `npm create` 로 실행할 때 검증된 버전만 설치되며, 업데이트는 Dependabot PR 로 받습니다.
 - 프로젝트 폴더 경로를 `resolveProjectDir()` 로 만들고, 결과가 현재 폴더의 바로 아래가 아니면 실패하도록 한 번 더 확인합니다.
-- Codacy 설정(`.codacy.yml`): 개발용 `test/`·`scripts/` 와 템플릿 `package.json` 만 Semgrep 에서 제외. 검증 직후의 경로 오탐은 이유와 함께 `// nosemgrep` 로 표시.
+- Codacy 설정(`.codacy.yml`): 패키지에 들어가지 않는 `scripts/`(smoke 테스트)·`.github/assets/src/` 만 분석에서 제외. 검증된 경로·명령에 대한 오탐은 이유와 함께 `// nosemgrep`·`eslint-disable-next-line` 으로 표시.
 - `CONTRIBUTING.md` 추가(기여 절차·코드 기준·테스트 정책), `SECURITY.md` 에 답변·수정 기한 추가.
 
 ## 2.0.1 — 배포 자동화 확인 + 보안 설정 정비

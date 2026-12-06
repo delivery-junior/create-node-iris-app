@@ -9,6 +9,7 @@ import { test } from "node:test";
 import fc from "fast-check";
 import {
   detectPackageManager,
+  fileIn,
   PACKAGE_MANAGERS,
   parsePackageManager,
   renderTemplate,
@@ -153,4 +154,29 @@ test("resolveProjectDir: returns cwd/<name> for valid names and throws for every
   for (const bad of ["..", ".", "../x", "a/b", "/abs", "a\\b", ""]) {
     assert.throws(() => resolveProjectDir(cwd, bad));
   }
+});
+
+test("fileIn: the result is always inside the directory, or it throws", () => {
+  const dir = path.resolve("/work/dir/project");
+  const segment = fc.constantFrom("..", ".", "a", "b.json", ".env", "", "/", "\\");
+  const nameArb = fc.oneof(
+    anyString,
+    fc.array(segment, { maxLength: 6 }).map((parts) => parts.join("/"))
+  );
+  fc.assert(
+    fc.property(nameArb, (name) => {
+      let result: string;
+      try {
+        result = fileIn(dir, name);
+      } catch {
+        return;
+      }
+      const rel = path.relative(dir, result);
+      assert.ok(rel !== "" && rel !== ".." && !rel.startsWith(`..${path.sep}`), `${name} -> ${result}`);
+      assert.ok(!path.isAbsolute(rel));
+    })
+  );
+  assert.equal(fileIn(dir, "package.json"), path.join(dir, "package.json"));
+  assert.throws(() => fileIn(dir, "../x"));
+  assert.throws(() => fileIn(dir, "/etc/passwd"));
 });

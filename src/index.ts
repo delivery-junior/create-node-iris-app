@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import chalk from "chalk";
-import { execSync } from "child_process";
+import { execFileSync } from "child_process";
 import { Command } from "commander";
 import fs from "fs-extra";
 import inquirer from "inquirer";
@@ -8,6 +8,7 @@ import ora from "ora";
 import path from "path";
 import {
   detectPackageManager,
+  fileIn,
   PACKAGE_MANAGERS,
   PackageManager,
   parsePackageManager,
@@ -157,20 +158,22 @@ async function applyTemplateVariables(
     NODE_IRIS_VERSION,
   };
   for (const file of TEMPLATED_FILES) {
-    const filePath = path.join(targetDir, file);
+    const filePath = fileIn(targetDir, file);
     if (!(await fs.pathExists(filePath))) continue;
-    const content = await fs.readFile(filePath, "utf8");
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- path from fileIn()
+    const content = await fs.readFile(filePath, "utf8"); // nosemgrep
     // package.json values sit inside JSON string literals, so escape them there
     const replaced = renderTemplate(content, vars, { json: file.endsWith(".json") });
-    await fs.writeFile(filePath, replaced);
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- path from fileIn()
+    await fs.writeFile(filePath, replaced); // nosemgrep
   }
 }
 
 async function renameSpecialFiles(targetDir: string): Promise<void> {
   for (const [from, to] of Object.entries(RENAMED_FILES)) {
-    const fromPath = path.join(targetDir, from);
+    const fromPath = fileIn(targetDir, from);
     if (await fs.pathExists(fromPath)) {
-      await fs.move(fromPath, path.join(targetDir, to), { overwrite: true });
+      await fs.move(fromPath, fileIn(targetDir, to), { overwrite: true });
     }
   }
 }
@@ -194,10 +197,12 @@ async function createProject(
   // Every file operation below stays inside targetDir (a validated direct child of cwd)
   // or reads from this package's own templates/ directory.
   const targetDir = resolveProjectDir(process.cwd(), projectName);
-  const templateDir = path.resolve(__dirname, "..", "templates", templateInfo.path);
+  // templateInfo comes from the fixed TEMPLATES table, not from user input
+  const templateDir = fileIn(path.resolve(__dirname, "..", "templates"), templateInfo.path);
 
   // Check if project directory exists
-  if (fs.existsSync(targetDir)) {
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- targetDir from resolveProjectDir()
+  if (fs.existsSync(targetDir)) { // nosemgrep
     if (options.nonInteractive) {
       console.error(
         chalk.red(`Directory '${projectName}' already exists. Remove it or choose another name.`)
@@ -232,8 +237,8 @@ async function createProject(
     await applyTemplateVariables(targetDir, answers);
 
     // Create .env file (copy from .env.example)
-    const envExamplePath = path.join(targetDir, ".env.example");
-    const envPath = path.join(targetDir, ".env");
+    const envExamplePath = fileIn(targetDir, ".env.example");
+    const envPath = fileIn(targetDir, ".env");
     if (await fs.pathExists(envExamplePath)) {
       await fs.copy(envExamplePath, envPath);
     }
@@ -244,7 +249,14 @@ async function createProject(
     if (installDependencies) {
       const installSpinner = ora("Installing dependencies...").start();
       try {
-        execSync(`${packageManager} install`, { cwd: targetDir, stdio: "pipe" });
+        // packageManager is one of PACKAGE_MANAGERS (validated); no shell except on Windows,
+        // where npm/pnpm/yarn are .cmd shims that need one.
+        // eslint-disable-next-line security/detect-child-process -- fixed command name
+        execFileSync(packageManager, ["install"], { // nosemgrep
+          cwd: targetDir,
+          stdio: "pipe",
+          shell: process.platform === "win32",
+        });
         installSpinner.succeed("Dependencies installed successfully!");
       } catch {
         installSpinner.fail("Failed to install dependencies.");
@@ -267,7 +279,9 @@ async function createProject(
 
     console.log("\n" + chalk.green.bold("🎉 Project created successfully!"));
     console.log("\nNext steps:");
-    steps.forEach((step, i) => console.log(chalk.cyan(`${i + 1}. ${step}`)));
+    steps.forEach((step, i) => {
+      console.log(chalk.cyan(`${i + 1}. ${step}`));
+    });
 
     console.log(`\n📖 Documentation: ${DOCS_URL}`);
     console.log(`🐛 Report issues: ${ISSUES_URL}`);
@@ -278,6 +292,7 @@ async function createProject(
   }
 }
 
+// eslint-disable-next-line xss/no-mixed-html -- CLI help text ("<template>" is commander syntax, not HTML)
 program
   .name("create-node-iris-app")
   .description("Node Iris template generator for KakaoTalk bot projects")

@@ -187,7 +187,7 @@ class CustomBootstrapController {
       roomId: string;
       message: string;
       scheduledTime: number;
-      metadata?: any;
+      metadata?: Record<string, unknown>;
     }>
   > {
     // 실제 구현에서는 데이터베이스에서 스케줄을 로드

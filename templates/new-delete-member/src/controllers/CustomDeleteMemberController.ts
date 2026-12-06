@@ -2,6 +2,7 @@ import {
   ChatContext,
   Command,
   DeleteMemberController,
+  isOpenChatKickedUserFeed,
   Logger,
 } from "@delivery-junior/node-iris";
 import { MemberService } from "../services/MemberService";
@@ -21,18 +22,14 @@ class CustomDeleteMemberController {
     try {
       // MemberService를 통해 퇴장 처리 및 메시지 생성
       // feedType 확인하여 추방인지 자진 퇴장인지 구분
-      const isKick =
-        context.message.msg &&
-        typeof context.message.msg === "object" &&
-        "feedType" in context.message.msg &&
-        context.message.msg.feedType === 6;
+      const feed = context.message.msg;
+      const kicked = isOpenChatKickedUserFeed(feed) ? feed : null;
 
       const farewell = await this.memberService.handleMemberLeave(context);
       await context.reply(farewell);
 
-      if (isKick) {
-        const feedData = context.message.msg as any;
-        const kickedUserName = feedData.member?.nickName || "알 수 없는 사용자";
+      if (kicked) {
+        const kickedUserName = kicked.member?.nickName || "알 수 없는 사용자";
         const kickerName = await context.sender.getName();
         this.logger.info(
           `⚠️${kickerName}님이 ${kickedUserName}님을 [${context.room.name}] 채팅방에서 추방했습니다.⚠️`

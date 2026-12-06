@@ -1,5 +1,5 @@
-import { ChatContext } from "@delivery-junior/node-iris";
-import { prisma } from "../prisma";
+import { ChatContext, isOpenChatKickedUserFeed } from "@delivery-junior/node-iris";
+import { prisma, type Member, type MemberActivity } from "../prisma";
 
 export class MemberService {
   /**
@@ -74,18 +74,11 @@ export class MemberService {
     let nickname = (await context.sender.getName()) || "알 수 없음";
     const roomId = context.room.id.toString();
 
-    // feedType이 6인 경우 (추방), member 정보 사용
-    if (
-      context.message.msg &&
-      typeof context.message.msg === "object" &&
-      "feedType" in context.message.msg &&
-      context.message.msg.feedType === 6
-    ) {
-      const feedData = context.message.msg as any;
-      if (feedData.member) {
-        userId = feedData.member.userId.toString();
-        nickname = feedData.member.nickName || "알 수 없음";
-      }
+    // 추방(feedType 6)인 경우 피드의 member 정보 사용
+    const feed = context.message.msg;
+    if (isOpenChatKickedUserFeed(feed) && feed.member) {
+      userId = String(feed.member.userId);
+      nickname = feed.member.nickName || "알 수 없음";
     }
 
     // 1. Member 상태 업데이트 (비활성화)
@@ -213,10 +206,10 @@ export class MemberService {
    * 채팅 정보 포맷팅
    */
   private formatChatInfo(
-    member: any,
+    member: Member,
     joinCount: number,
     leaveCount: number,
-    activities: any[]
+    activities: MemberActivity[]
   ) {
     const firstJoin = member.joinedAt
       ? new Intl.DateTimeFormat("ko-KR", {

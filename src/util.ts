@@ -82,3 +82,21 @@ export function resolveProjectDir(cwd: string, projectName: string): string {
   }
   return target;
 }
+
+/**
+ * Path of a fixed, relative file name (e.g. "package.json", ".env.example") inside
+ * an already-resolved directory. Rejects absolute names, `..` segments and names
+ * that resolve to `dir` itself, so the result is always a path inside `dir`.
+ */
+export function fileIn(dir: string, name: string): string {
+  if (path.isAbsolute(name) || name.split(/[\\/]/).includes("..")) {
+    throw new Error(`Invalid file name: ${name}`);
+  }
+  // Semgrep path-join-resolve-traversal: name was checked above and the result is checked below
+  const full = path.join(dir, name); // nosemgrep
+  const rel = path.relative(dir, full);
+  if (rel === "" || rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
+    throw new Error(`Invalid file name: ${name}`);
+  }
+  return full;
+}

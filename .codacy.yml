@@ -1,12 +1,7 @@
-# Codacy 설정. 분석은 전부 켜 두고, 아래 경로만 Semgrep 에서 뺍니다.
-engines:
-  semgrep:
-    # test/ 와 scripts/(smoke 테스트)는 npm 패키지에 들어가지 않는 개발용 코드입니다.
-    # 저장소 안의 templates/·임시 폴더 경로만 읽고 쓰므로 path-traversal 규칙
-    # (non-literal-fs-filename)이 외부 입력으로 볼 값이 없습니다.
-    exclude_paths:
-      - 'test/**'
-      - 'scripts/**'
-      # 생성될 봇 프로젝트의 package.json 템플릿. 범위(^)는 의도된 것으로, 사용자가 설치할 때
-      # 자기 lockfile 이 생기고 node-iris 패치 버전을 받을 수 있게 합니다.
-      - 'templates/**/package.json'
+# Codacy 설정. 아래는 npm 패키지에 들어가지 않는 개발용 파일이라 분석에서 뺍니다.
+# - scripts/: smoke 테스트. 빌드된 CLI 로 임시 폴더에 프로젝트를 만들어 검사하며,
+#   읽고 쓰는 경로는 그 임시 폴더와 templates/ 뿐입니다 (path-traversal 규칙 오탐).
+# - .github/assets/src/: README 배너 이미지를 그리는 로컬 스크립트와 HTML.
+exclude_paths:
+  - 'scripts/**'
+  - '.github/assets/src/**'

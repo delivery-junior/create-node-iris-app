@@ -231,8 +231,9 @@ export default class CustomFeedController {
 @ErrorController
 export default class CustomErrorController {
   @Command
-  async onError(context: ChatContext) {
-    this.logger.error("Error occurred:", context);
+  async onError(context: ErrorContext) {
+    // context.exception: 던져진 예외, context.event: 이벤트 이름
+    this.logger.error("Error occurred:", context.exception);
     // 에러 처리 로직
   }
 }
