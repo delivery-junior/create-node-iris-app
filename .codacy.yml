@@ -1,7 +1,10 @@
 # Codacy 설정. 아래는 npm 패키지에 들어가지 않는 개발용 파일이라 분석에서 뺍니다.
 # - scripts/: smoke 테스트. 빌드된 CLI 로 임시 폴더에 프로젝트를 만들어 검사하며,
 #   읽고 쓰는 경로는 그 임시 폴더와 templates/ 뿐입니다 (path-traversal 규칙 오탐).
+# - test/cli.test.ts: 빌드된 CLI 를 실행하는 테스트. scripts/ 와 같이 테스트가 직접 만든 임시 폴더
+#   (os.tmpdir() 아래 mkdtemp)와 저장소의 dist/·package.json 만 읽고 씁니다 (path-traversal 규칙 오탐).
 # - .github/assets/src/: README 배너 이미지를 그리는 로컬 스크립트와 HTML.
 exclude_paths:
   - 'scripts/**'
+  - 'test/cli.test.ts'
   - '.github/assets/src/**'
