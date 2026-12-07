@@ -1,6 +1,8 @@
 # Changelog
 
-## 다음 버전 (미배포)
+## 2.1.0 — 템플릿 Iris-EX 지원 (접속 토큰·인증서 지문)
+
+생성되는 프로젝트가 `.env` 의 `IRIS_TOKEN`·`IRIS_TLS_FINGERPRINT` 를 `Bot` 과 `KakaoLink` 에 넘기고, `@delivery-junior/node-iris` `^1.9.0` 을 씁니다. 값을 비워 두면 upstream Iris 에 대한 동작은 이전과 같습니다. CLI 사용법은 바뀌지 않았습니다.
 
 - 템플릿: [Iris-EX](https://github.com/delivery-junior/Iris-EX) 접속 토큰을 넘깁니다 ([#27](https://github.com/delivery-junior/create-node-iris-app/issues/27)). 두 템플릿의 `src/app.ts` 가 `IRIS_TOKEN`·`IRIS_TLS_FINGERPRINT` 를 `Bot` 의 `token`·`tlsFingerprint` 옵션으로, `simple` 의 `CustomMessageController` 가 같은 값을 `KakaoLink` 네 번째 인자로 넘깁니다. 값이 비어 있으면 upstream Iris 에 대한 동작은 이전과 같습니다.
 - 템플릿: `simple` 의 `CustomMessageController` 가 `.env.example` 에 없는 `IRIS_HOST` 를 읽어 카카오링크 주소가 늘 비어 있던 문제를 고쳤습니다. 이제 `IRIS_URL` 을 씁니다.
