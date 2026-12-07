@@ -19,9 +19,14 @@ class CustomMessageController {
 
   constructor() {
     this.kakaoLink = new KakaoLink(
-      process.env.IRIS_HOST || "",
+      process.env.IRIS_URL || "",
       process.env.KAKAOLINK_APP_KEY || "",
-      process.env.KAKAOLINK_ORIGIN || ""
+      process.env.KAKAOLINK_ORIGIN || "",
+      // Iris-EX: KakaoLink 는 Bot 의 토큰·지문을 물려받지 않으므로 직접 넘깁니다
+      {
+        token: process.env.IRIS_TOKEN || undefined,
+        tlsFingerprint: process.env.IRIS_TLS_FINGERPRINT || undefined,
+      }
     );
     this.bot = Bot.requireInstance();
   }

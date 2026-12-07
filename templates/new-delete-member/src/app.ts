@@ -29,6 +29,9 @@ class App {
     }
     this.logger = new Logger("Bootstrap");
     this.bot = new Bot(appName, process.env.IRIS_URL, {
+      // Iris-EX: 접속 토큰과 (https:// 일 때) 인증서 지문. upstream Iris 는 비워 두면 됩니다
+      token: process.env.IRIS_TOKEN || undefined,
+      tlsFingerprint: process.env.IRIS_TLS_FINGERPRINT || undefined,
       saveChatLogs: process.env.SAVE_CHAT_LOGS === "true",
       autoRegisterControllers: false, // Disable auto-registration
       logLevel: (process.env.LOG_LEVEL as LogLevel) || "debug",

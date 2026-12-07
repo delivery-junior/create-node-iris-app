@@ -65,8 +65,24 @@ for (const template of templates) {
   const iris = pkg.dependencies?.["@delivery-junior/node-iris"];
   if (!iris || iris.includes("{{")) fail(`${template}: bad @delivery-junior/node-iris version ${iris}`);
 
+  // Iris-EX: the token / fingerprint from .env reach every Bot and KakaoLink (create-node-iris-app#27)
+  const env = fs.readFileSync(path.join(target, ".env.example"), "utf8");
+  for (const key of ["IRIS_URL", "IRIS_TOKEN", "IRIS_TLS_FINGERPRINT"]) {
+    if (!new RegExp(`^${key}=`, "m").test(env)) fail(`${template}: .env.example has no ${key}`);
+  }
+  for (const file of walk(path.join(target, "src"))) {
+    const text = fs.readFileSync(file, "utf8");
+    const rel = path.relative(target, file);
+    const calls = [...text.matchAll(/new (Bot|KakaoLink)\(/g)].length;
+    const tokens = [...text.matchAll(/token: process\.env\.IRIS_TOKEN\b/g)].length;
+    const pins = [...text.matchAll(/tlsFingerprint: process\.env\.IRIS_TLS_FINGERPRINT\b/g)].length;
+    if (tokens !== calls || pins !== calls)
+      fail(`${template}: ${rel} passes IRIS_TOKEN/IRIS_TLS_FINGERPRINT to ${tokens}/${pins} of ${calls} Bot/KakaoLink`);
+  }
+
   for (const file of walk(target)) {
     const text = fs.readFileSync(file, "utf8");
+    if (/\bIRIS_HOST\b/.test(text)) fail(`${template}: IRIS_HOST in ${path.relative(target, file)} (use IRIS_URL)`);
     if (/\{\{[A-Z_]+\}\}/.test(text)) fail(`${template}: unreplaced placeholder in ${path.relative(target, file)}`);
     for (const m of text.matchAll(/@[a-z0-9-]+\/node-iris\b/g)) {
       if (m[0] !== "@delivery-junior/node-iris") {

@@ -33,8 +33,14 @@ pnpm install
 # Database URL (SQLite 예시, prisma/ 폴더 기준 상대 경로)
 DATABASE_URL="file:./new-delete-member.db"
 
-# Iris URL (IP:PORT 형식)
+# Iris URL (IP:PORT 형식. Iris-EX 를 HTTPS 로 쓰면 https://IP:PORT)
 IRIS_URL=127.0.0.1:3000
+
+# Iris-EX 접속 토큰 (upstream Iris 는 비워 둠)
+IRIS_TOKEN=
+
+# https:// 로 접속할 때 Iris-EX 인증서 지문 (선택)
+IRIS_TLS_FINGERPRINT=
 
 # 로그 레벨 설정 (error, warn, info, debug)
 LOG_LEVEL=debug
@@ -574,9 +580,9 @@ export default class CustomMessageController {
 // app.ts
 import { Bot } from "@delivery-junior/node-iris";
 
-const bot = new Bot(process.env.IRIS_URL!, {
+const bot = new Bot("my-bot", process.env.IRIS_URL!, {
   httpMode: true,
-  port: 3001,
+  webhookPort: 3001,
   webhookPath: "/webhook/message",
   logLevel: "debug",
 });
@@ -592,7 +598,12 @@ import { KakaoLink } from "@delivery-junior/node-iris";
 const kakaoLink = new KakaoLink(
   process.env.IRIS_URL!,
   process.env.KAKAOLINK_APP_KEY,
-  process.env.KAKAOLINK_ORIGIN
+  process.env.KAKAOLINK_ORIGIN,
+  // Iris-EX: KakaoLink 는 Bot 의 토큰·지문을 물려받지 않으므로 직접 넘깁니다
+  {
+    token: process.env.IRIS_TOKEN || undefined,
+    tlsFingerprint: process.env.IRIS_TLS_FINGERPRINT || undefined,
+  }
 );
 
 // 템플릿 메시지 전송

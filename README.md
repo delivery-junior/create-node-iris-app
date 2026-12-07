@@ -132,7 +132,9 @@ my-bot/
 
 | 변수 | 설명 |
 | --- | --- |
-| `IRIS_URL` | Iris 서버 주소 (`IP:PORT`). 필수 |
+| `IRIS_URL` | Iris 서버 주소 (`IP:PORT`, Iris-EX 를 HTTPS 로 쓰면 `https://IP:PORT`). 필수 |
+| `IRIS_TOKEN` | [Iris-EX](https://github.com/delivery-junior/Iris-EX) 접속 토큰. `Bot` 과 `KakaoLink` 에 넘깁니다 (upstream Iris 는 비워 둠) |
+| `IRIS_TLS_FINGERPRINT` | `https://` 로 접속할 때 Iris-EX 인증서 SHA-256 지문 (`GET /ex/info` 의 `tls.fingerprint_sha256`). 선택, 비우면 일반 CA 검증 |
 | `LOG_LEVEL` | `error` / `warn` / `info` / `debug` |
 | `SAVE_CHAT_LOGS` | 채팅 로그 저장 여부 (`true`/`false`) |
 | `BANNED_USERS` | `@IsNotBanned` 로 막을 사용자 ID, 쉼표 구분 (선택, 비우면 아무도 막지 않음) |

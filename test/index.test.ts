@@ -127,6 +127,14 @@ for (const template of TEMPLATES) {
     assert.equal(pkg.author, "Kim");
     assert.match(pkg.dependencies["@delivery-junior/node-iris"], /^\^\d+\.\d+\.\d+$/);
 
+    // Iris-EX: token / tlsFingerprint come from .env and are passed to Bot (and KakaoLink), never IRIS_HOST
+    const envExample = fs.readFileSync(path.join(dir, ".env.example"), "utf8");
+    assert.match(envExample, /^IRIS_TOKEN=$/m);
+    assert.match(envExample, /^IRIS_TLS_FINGERPRINT=$/m);
+    const app = fs.readFileSync(path.join(dir, "src", "app.ts"), "utf8");
+    assert.match(app, /token: process\.env\.IRIS_TOKEN \|\| undefined/);
+    assert.match(app, /tlsFingerprint: process\.env\.IRIS_TLS_FINGERPRINT \|\| undefined/);
+
     assert.ok(fs.existsSync(path.join(dir, ".gitignore")));
     assert.ok(!fs.existsSync(path.join(dir, "_gitignore")));
     assert.equal(
