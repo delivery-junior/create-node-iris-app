@@ -1,5 +1,13 @@
 # Changelog
 
+## 다음 버전 (미배포)
+
+- 템플릿: [Iris-EX](https://github.com/delivery-junior/Iris-EX) 접속 토큰을 넘깁니다 ([#27](https://github.com/delivery-junior/create-node-iris-app/issues/27)). 두 템플릿의 `src/app.ts` 가 `IRIS_TOKEN`·`IRIS_TLS_FINGERPRINT` 를 `Bot` 의 `token`·`tlsFingerprint` 옵션으로, `simple` 의 `CustomMessageController` 가 같은 값을 `KakaoLink` 네 번째 인자로 넘깁니다. 값이 비어 있으면 upstream Iris 에 대한 동작은 이전과 같습니다.
+- 템플릿: `simple` 의 `CustomMessageController` 가 `.env.example` 에 없는 `IRIS_HOST` 를 읽어 카카오링크 주소가 늘 비어 있던 문제를 고쳤습니다. 이제 `IRIS_URL` 을 씁니다.
+- 템플릿: `.env.example`·템플릿 README 에 `IRIS_TOKEN`·`IRIS_TLS_FINGERPRINT` 를 더하고, README 의 카카오링크 예제를 네 인자로, 웹훅 예제를 실제 `Bot` 시그니처(`new Bot(name, url, { webhookPort })`)로 고쳤습니다.
+- 생성되는 프로젝트의 `@delivery-junior/node-iris` 범위를 `^1.8.0` → `^1.9.0` 으로 올렸습니다 (`token`·`tlsFingerprint` 옵션은 1.9.0 부터).
+- 테스트: 생성 결과의 `.env.example`·`src/app.ts` 에 토큰·지문 설정이 있는지(`test/index.test.ts`), smoke 검사가 모든 `new Bot(`·`new KakaoLink(` 에 `IRIS_TOKEN`·`IRIS_TLS_FINGERPRINT` 를 넘기는지와 `IRIS_HOST` 가 없는지 확인합니다 (`scripts/smoke.mjs`).
+
 ## 2.0.3 — npm 실행 진입점 분리 + 테스트·문서 정비
 
 생성 결과와 CLI 동작 변화는 없습니다. `create-node-iris-app` 명령의 진입점이 `bin/create-node-iris-app.js` 로 바뀌었고,

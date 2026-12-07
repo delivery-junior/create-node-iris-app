@@ -41,7 +41,7 @@ interface CliOptions {
 }
 
 /** Version range of @delivery-junior/node-iris written into generated projects. */
-const NODE_IRIS_VERSION = "^1.8.0";
+const NODE_IRIS_VERSION = "^1.9.0";
 
 const DOCS_URL = "https://github.com/delivery-junior/node-iris";
 const ISSUES_URL = "https://github.com/delivery-junior/create-node-iris-app/issues";
