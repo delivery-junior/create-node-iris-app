@@ -58,7 +58,7 @@
     "chalk": "6.0.1",
     "commander": "15.1.0",
     "fs-extra": "11.4.1",
-    "inquirer": "14.3.2",
+    "inquirer": "16.0.0",
     "ora": "10.0.0"
   },
   "devDependencies": {
